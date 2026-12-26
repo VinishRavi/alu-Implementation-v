@@ -1,0 +1,18 @@
+name: ALU simulation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Compile the ALU and testbench
+        run: iverilog -g2012 -Wall -o alu_tb.vvp alu.v alu_tb.v
+      - name: Run the self-checking simulation
+        run: vvp alu_tb.vvp
