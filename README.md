@@ -1,5 +1,7 @@
 # 8-bit ALU — VLSI Internship Project
 
+[![ALU verification](https://github.com/VinishRavi/alu-Implementation-v/actions/workflows/alu-simulation.yml/badge.svg?branch=main)](https://github.com/VinishRavi/alu-Implementation-v/actions/workflows/alu-simulation.yml)
+
 A board-independent, combinational 8-bit arithmetic logic unit (ALU) written
 in synthesizable Verilog. The project includes an explicit operation and flag
 specification, a self-checking exhaustive testbench, waveform support, a
@@ -60,8 +62,11 @@ by zero sets `carry_out=0`. Comparison results are zero-extended 8-bit values
   error if any expected value differs from the ALU output.
 - `scripts/synth.ys` — checks the module hierarchy, synthesizes the ALU with
   Yosys, checks the synthesized design, and prints generic cell statistics.
-- `.github/workflows/alu-simulation.yml` — runs the Icarus Verilog simulation
-  and Yosys synthesis on pushes to `main` and pull requests.
+- `Makefile` — shortcuts for simulation, waveform generation, synthesis, and
+  cleanup.
+- `.github/workflows/alu-simulation.yml` — runs the simulation, waveform,
+  synthesis, and cleanup Makefile targets on pushes to `main` and pull
+  requests.
 
 ## Run the simulation
 
@@ -102,6 +107,25 @@ terminal or call them by their installation path, for example:
 & 'C:\iverilog\bin\vvp.exe' alu_tb.vvp
 ```
 
+The checked-in image below is a static rendering of the 19 directed cases from
+the actual VCD data. Run `make wave` to create the ignored raw `.vcd` and open
+it in GTKWave for interactive inspection.
+
+![Waveform preview of the 19 directed ALU test cases](docs/waveform.png)
+
+## Make shortcuts
+
+With GNU Make installed and the tools on `PATH`, use:
+
+```sh
+make sim
+make wave
+make synth
+make clean
+```
+
+`make clean` removes generated simulation outputs and logs.
+
 ## Synthesize and inspect generic logic
 
 Install [Yosys](https://yosyshq.net/yosys/) and run this from the project
@@ -135,6 +159,10 @@ technology-independent synthesis. It does not include an FPGA board wrapper,
 pin constraints, technology-specific area/timing reports, or physical layout.
 Those depend on the target board or technology library and should be added
 only when your internship specifies a target.
+
+## License
+
+This project is released under the [MIT License](LICENSE).
 
 ## Possible next steps
 
