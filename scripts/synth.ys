@@ -1,0 +1,5 @@
+read_verilog alu.v
+hierarchy -check -top alu
+synth -top alu
+check
+stat

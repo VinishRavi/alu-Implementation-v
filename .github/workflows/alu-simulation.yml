@@ -1,4 +1,4 @@
-name: ALU simulation
+name: ALU verification
 
 on:
   push:
@@ -10,9 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Icarus Verilog
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Install verification and synthesis tools
+        run: sudo apt-get update && sudo apt-get install -y iverilog yosys
       - name: Compile the ALU and testbench
         run: iverilog -g2012 -Wall -o alu_tb.vvp alu.v alu_tb.v
       - name: Run the self-checking simulation
         run: vvp alu_tb.vvp
+      - name: Synthesize and report generic cell statistics
+        run: yosys -s scripts/synth.ys

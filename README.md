@@ -2,8 +2,8 @@
 
 A board-independent, combinational 8-bit arithmetic logic unit (ALU) written
 in synthesizable Verilog. The project includes an explicit operation and flag
-specification, a self-checking exhaustive testbench, waveform support, and a
-GitHub Actions simulation check.
+specification, a self-checking exhaustive testbench, waveform support, a
+reproducible Yosys synthesis script, and GitHub Actions checks.
 
 ## Design overview
 
@@ -58,9 +58,10 @@ by zero sets `carry_out=0`. Comparison results are zero-extended 8-bit values
 - `alu_tb.v` — directed edge cases plus exhaustive checks of all 16 opcodes
   and every pair of 8-bit operands. It reports failures and exits with an
   error if any expected value differs from the ALU output.
-- `.github/workflows/alu-simulation.yml` — installs Icarus Verilog and runs
-  the same compile and simulation commands on pushes to `main` and pull
-  requests.
+- `scripts/synth.ys` — checks the module hierarchy, synthesizes the ALU with
+  Yosys, checks the synthesized design, and prints generic cell statistics.
+- `.github/workflows/alu-simulation.yml` — runs the Icarus Verilog simulation
+  and Yosys synthesis on pushes to `main` and pull requests.
 
 ## Run the simulation
 
@@ -101,6 +102,24 @@ terminal or call them by their installation path, for example:
 & 'C:\iverilog\bin\vvp.exe' alu_tb.vvp
 ```
 
+## Synthesize and inspect generic logic
+
+Install [Yosys](https://yosyshq.net/yosys/) and run this from the project
+directory:
+
+```sh
+yosys -s scripts/synth.ys
+```
+
+The script checks the hierarchy, synthesizes the `alu` module, checks the
+result, and prints generic logic-cell counts. GitHub Actions runs this script
+alongside the testbench; its log is the reproducible synthesis report.
+
+These generic counts are **not** ASIC area or timing estimates. Meaningful
+area and delay numbers require a selected FPGA part or ASIC standard-cell
+library plus target constraints. This repository does not claim physical
+implementation results.
+
 ## VLSI learning goals and scope
 
 - Read a combinational `case` statement and understand how each opcode selects
@@ -109,15 +128,16 @@ terminal or call them by their installation path, for example:
 - Use a self-checking testbench and exhaustive input testing.
 - Inspect operand, opcode, result, and flag changes in a waveform.
 
-This repository demonstrates RTL design and functional simulation. It does
-not include an FPGA board wrapper, pin constraints, synthesis area/timing
-reports, or physical layout. Those depend on the target board or technology
-library and should be added only when your internship specifies a target.
+This repository demonstrates RTL design, functional simulation, and
+technology-independent synthesis. It does not include an FPGA board wrapper,
+pin constraints, technology-specific area/timing reports, or physical layout.
+Those depend on the target board or technology library and should be added
+only when your internship specifies a target.
 
 ## Possible next steps
 
 1. Add a new operation and opcode, then extend the reference checks.
-2. Synthesize the RTL with a tool such as Yosys or your lab's FPGA/ASIC flow and
-   record the tool version, target, area, and timing assumptions.
+2. Map the RTL to your lab's FPGA/ASIC target and record the tool version,
+   target, area, and timing assumptions.
 3. If you have an FPGA board, add a separate top module and board-specific pin
    constraints.
