@@ -113,12 +113,14 @@ yosys -s scripts/synth.ys
 
 The script checks the hierarchy, synthesizes the `alu` module, checks the
 result, and prints generic logic-cell counts. GitHub Actions runs this script
-alongside the testbench; its log is the reproducible synthesis report.
+alongside the testbench; its log is the reproducible synthesis report. A
+reference run with Yosys 0.52-2 reported 371 generic logic cells and 368
+wires; see the [CI run](https://github.com/VinishRavi/alu-Implementation-v/actions/runs/51962929807).
 
 These generic counts are **not** ASIC area or timing estimates. Meaningful
 area and delay numbers require a selected FPGA part or ASIC standard-cell
-library plus target constraints. This repository does not claim physical
-implementation results.
+library plus target constraints. This flow does not measure delay, and the
+repository does not claim physical implementation results.
 
 ## VLSI learning goals and scope
 
