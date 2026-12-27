@@ -61,6 +61,8 @@ by zero sets `carry_out=0`. Comparison results are zero-extended 8-bit values
   error if any expected value differs from the ALU output.
 - `docs/architecture.png` — conceptual RTL datapath diagram showing the
   operation units, opcode control, result mux, and status flags.
+- `docs/synthesis_report.md` — offline summary of the architecture, flag
+  equations, verification strategy, and qualified Yosys synthesis statistics.
 - `scripts/synth.ys` — checks the module hierarchy, synthesizes the ALU with
   Yosys, checks the synthesized design, and prints generic cell statistics.
 - `Makefile` — shortcuts for simulation, waveform generation, synthesis, and
@@ -140,12 +142,15 @@ The script checks the hierarchy, synthesizes the `alu` module, checks the
 result, and prints generic logic-cell counts. GitHub Actions runs this script
 alongside the testbench; its log is the reproducible synthesis report. A
 reference run with Yosys 0.52-2 reported 371 generic logic cells and 368
-wires; see the [CI run](https://github.com/VinishRavi/alu-Implementation-v/actions/runs/51962929807).
+wires; see the [latest verified CI run](https://github.com/VinishRavi/alu-Implementation-v/actions/runs/52048463267).
 
 These generic counts are **not** ASIC area or timing estimates. Meaningful
 area and delay numbers require a selected FPGA part or ASIC standard-cell
 library plus target constraints. This flow does not measure delay, and the
 repository does not claim physical implementation results.
+For an offline summary of the design, flag equations, exhaustive verification,
+and generic synthesis results, see the
+[technical report](docs/synthesis_report.md).
 
 ## VLSI learning goals and scope
 
