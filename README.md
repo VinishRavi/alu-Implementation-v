@@ -60,7 +60,7 @@ by zero sets `carry_out=0`. Comparison results are zero-extended 8-bit values
   and every pair of 8-bit operands. It reports failures and exits with an
   error if any expected value differs from the ALU output.
 - `alu_interactive_tb.v` — optional Icarus Verilog console interface for typing
-  an operation and two hexadecimal operands; the synthesizable ALU RTL is
+  an operation and two decimal operands; the synthesizable ALU RTL is
   unchanged.
 - `docs/architecture.png` — conceptual RTL datapath diagram showing the
   operation units, opcode control, result mux, and status flags.
@@ -137,8 +137,8 @@ Run the separate console testbench with Icarus Verilog:
 make interactive
 ```
 
-Type an operation and two hexadecimal byte operands, separated by spaces.
-For example, `ADD FF 01` returns `R=00` with carry and zero set. Supported
+Type an operation and two decimal byte operands (0–255), separated by spaces.
+For example, `ADD 255 1` returns `R=0 (0x00)` with carry and zero set. Supported
 operation names are `ADD`, `SUB`, `AND`, `OR`, `XOR`, `NOT`, `SHL`, `SHR`,
 `EQ`, and `LTU`. Use `HELP` for a reminder or `QUIT` to exit. The existing
 `alu.v` design and exhaustive testbench are unchanged; this is a simulation
