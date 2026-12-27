@@ -1,0 +1,21 @@
+PASS: add without carry
+PASS: add with carry
+PASS: signed add overflow
+PASS: subtract without borrow
+PASS: subtract with borrow
+PASS: signed subtract overflow
+PASS: bitwise AND
+PASS: bitwise OR
+PASS: bitwise XOR
+PASS: NOT A
+PASS: shift left with carry
+PASS: shift right with carry
+PASS: shift left by zero
+PASS: shift right by zero
+PASS: equal comparison true
+PASS: equal comparison false
+PASS: unsigned less-than true
+PASS: unsigned less-than false
+PASS: reserved opcode
+PASS: all 1048595 tests passed.
+alu_tb.v:222: $finish called at 1048595000 (1ps)

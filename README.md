@@ -63,6 +63,8 @@ by zero sets `carry_out=0`. Comparison results are zero-extended 8-bit values
   operation units, opcode control, result mux, and status flags.
 - `docs/synthesis_report.md` — offline summary of the architecture, flag
   equations, verification strategy, and qualified Yosys synthesis statistics.
+- `docs/sim_log.txt` — captured Icarus Verilog output showing directed-case
+  passes and the exhaustive-test summary.
 - `scripts/synth.ys` — checks the module hierarchy, synthesizes the ALU with
   Yosys, checks the synthesized design, and prints generic cell statistics.
 - `Makefile` — shortcuts for simulation, waveform generation, synthesis, and
@@ -93,6 +95,20 @@ vvp alu_tb.vvp
 The testbench checks 1,048,576 combinations (all 16 opcodes × 256 values of
 `a` × 256 values of `b`) plus 19 named edge cases. A successful run ends with
 `PASS: all 1048595 tests passed.`
+
+Captured Icarus Verilog output:
+
+```text
+PASS: add without carry
+PASS: add with carry
+PASS: signed add overflow
+...
+PASS: reserved opcode
+PASS: all 1048595 tests passed.
+```
+
+See the [complete simulation log](docs/sim_log.txt) for all 19 directed-case
+results and the exhaustive-test summary.
 
 To also create a GTKWave waveform of the 19 directed examples:
 
