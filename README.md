@@ -5,7 +5,8 @@
 A board-independent, combinational 8-bit arithmetic logic unit (ALU) written
 in synthesizable Verilog. The project includes an explicit operation and flag
 specification, a self-checking exhaustive testbench, waveform support, a
-reproducible Yosys synthesis script, and GitHub Actions checks.
+reproducible Yosys synthesis script, an architecture diagram, and GitHub Actions
+checks.
 
 ## Design overview
 
@@ -13,14 +14,12 @@ The ALU takes two 8-bit operands (`a`, `b`) and a 4-bit `opcode`. It returns an
 8-bit `result` and five status flags. There is no clock or stored state: the
 outputs are combinational functions of the current inputs.
 
-```mermaid
-flowchart LR
-    A["Operand A (8 bits)"] --> ALU["8-bit combinational ALU"]
-    B["Operand B (8 bits)"] --> ALU
-    OP["Opcode (4 bits)"] --> ALU
-    ALU --> R["Result (8 bits)"]
-    ALU --> F["Zero, Negative, Carry, Borrow, Overflow"]
-```
+![Conceptual RTL architecture showing operand buses, arithmetic, logic,
+shifter, comparator, result selection, and status flags](docs/architecture.png)
+
+This is a conceptual RTL block diagram, not a gate-level schematic or a
+technology-specific synthesis result. The operation blocks and result mux
+illustrate the functions described by the `case` statement in `alu.v`.
 
 ### Operations
 
@@ -60,6 +59,8 @@ by zero sets `carry_out=0`. Comparison results are zero-extended 8-bit values
 - `alu_tb.v` — directed edge cases plus exhaustive checks of all 16 opcodes
   and every pair of 8-bit operands. It reports failures and exits with an
   error if any expected value differs from the ALU output.
+- `docs/architecture.png` — conceptual RTL datapath diagram showing the
+  operation units, opcode control, result mux, and status flags.
 - `scripts/synth.ys` — checks the module hierarchy, synthesizes the ALU with
   Yosys, checks the synthesized design, and prints generic cell statistics.
 - `Makefile` — shortcuts for simulation, waveform generation, synthesis, and
