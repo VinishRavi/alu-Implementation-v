@@ -59,6 +59,9 @@ by zero sets `carry_out=0`. Comparison results are zero-extended 8-bit values
 - `alu_tb.v` — directed edge cases plus exhaustive checks of all 16 opcodes
   and every pair of 8-bit operands. It reports failures and exits with an
   error if any expected value differs from the ALU output.
+- `alu_interactive_tb.v` — optional Icarus Verilog console interface for typing
+  an operation and two hexadecimal operands; the synthesizable ALU RTL is
+  unchanged.
 - `docs/architecture.png` — conceptual RTL datapath diagram showing the
   operation units, opcode control, result mux, and status flags.
 - `docs/synthesis_report.md` — offline summary of the architecture, flag
@@ -126,6 +129,21 @@ terminal or call them by their installation path, for example:
 & 'C:\iverilog\bin\vvp.exe' alu_tb.vvp
 ```
 
+## Try operations interactively
+
+Run the separate console testbench with Icarus Verilog:
+
+```sh
+make interactive
+```
+
+Type an operation and two hexadecimal byte operands, separated by spaces.
+For example, `ADD FF 01` returns `R=00` with carry and zero set. Supported
+operation names are `ADD`, `SUB`, `AND`, `OR`, `XOR`, `NOT`, `SHL`, `SHR`,
+`EQ`, and `LTU`. Use `HELP` for a reminder or `QUIT` to exit. The existing
+`alu.v` design and exhaustive testbench are unchanged; this is a simulation
+interface, not a physical keyboard or FPGA input feature.
+
 The checked-in image below is a static rendering of the 19 directed cases from
 the actual VCD data. Run `make wave` to create the ignored raw `.vcd` and open
 it in GTKWave for interactive inspection.
@@ -138,6 +156,7 @@ With GNU Make installed and the tools on `PATH`, use:
 
 ```sh
 make sim
+make interactive
 make wave
 make synth
 make clean
