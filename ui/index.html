@@ -99,6 +99,7 @@
 
     .field { display: grid; gap: 8px; }
     .operation-field { margin-top: 18px; }
+    .dataset-field { margin-top: 18px; }
 
     label {
       color: #cbd6e5;
@@ -265,6 +266,16 @@
       font-size: .83rem;
     }
 
+    .dataset-check {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    .dataset-check.pass { color: var(--cyan); }
+    .dataset-check.fail { color: #ff9b9b; }
+
     .footer {
       margin: 20px 2px 0;
       color: #8192aa;
@@ -344,8 +355,24 @@
             <option value="SHR">SHR · Shift right</option>
             <option value="EQ">EQ · Equal comparison</option>
             <option value="LTU">LTU · Unsigned less-than</option>
+            <option value="RESERVED">RESERVED · Reserved opcode</option>
           </select>
           <span class="field-note">Matches the operation codes in alu.v</span>
+        </div>
+
+        <div class="field dataset-field">
+          <label for="dataset-file">Load test-vector dataset (CSV)</label>
+          <input id="dataset-file" type="file" accept=".csv,text/csv">
+          <span class="field-note" id="dataset-status" aria-live="polite">
+            Choose the included CSV to load directed examples.
+          </span>
+        </div>
+
+        <div class="field dataset-field">
+          <label for="dataset-case">Example test vector</label>
+          <select id="dataset-case" disabled>
+            <option value="">Load a CSV dataset first</option>
+          </select>
         </div>
 
         <div class="actions">
@@ -353,6 +380,7 @@
           <button class="reset-button" type="reset">Reset example</button>
         </div>
         <p class="error" id="error-message" role="alert" aria-live="polite"></p>
+        <p class="dataset-check" id="dataset-check" role="status" aria-live="polite"></p>
       </form>
 
       <section class="card result-card" aria-labelledby="result-heading" aria-live="polite">
@@ -392,6 +420,26 @@
     const inputB = document.querySelector("#operand-b");
     const operationInput = document.querySelector("#operation");
     const errorMessage = document.querySelector("#error-message");
+    const datasetFile = document.querySelector("#dataset-file");
+    const datasetStatus = document.querySelector("#dataset-status");
+    const datasetCase = document.querySelector("#dataset-case");
+    const datasetCheck = document.querySelector("#dataset-check");
+    let testVectors = [];
+    let selectedVector = null;
+    const vectorColumns = [
+      "case", "opcode", "operation", "a_decimal", "b_decimal",
+      "expected_result_decimal", "expected_result_hex", "zero", "negative",
+      "carry_out", "borrow_out", "overflow"
+    ];
+    const operations = new Set([
+      "ADD", "SUB", "AND", "OR", "XOR", "NOT", "SHL", "SHR", "EQ", "LTU",
+      "RESERVED"
+    ]);
+    const operationCodes = {
+      ADD: "0000", SUB: "0001", AND: "0010", OR: "0011", XOR: "0100",
+      NOT: "0101", SHL: "0110", SHR: "0111", EQ: "1000", LTU: "1001",
+      RESERVED: "1111"
+    };
 
     function calculate(a, b, operation) {
       let result = 0;
@@ -430,6 +478,7 @@
         }
         case "EQ": result = Number(a === b); break;
         case "LTU": result = Number(a < b); break;
+        case "RESERVED": result = 0; break;
         default: throw new Error("Select a supported operation.");
       }
 
@@ -441,6 +490,55 @@
         borrow,
         overflow
       };
+    }
+
+    function parseTestVectors(csvText) {
+      const lines = csvText.trim().split(/\r?\n/);
+      const header = lines.shift()?.split(",");
+      if (!header || header.length !== vectorColumns.length ||
+          header.some((column, index) => column !== vectorColumns[index])) {
+        throw new Error("CSV columns do not match the ALU test-vector format.");
+      }
+
+      return lines.filter(Boolean).map((line, index) => {
+        const values = line.split(",");
+        if (values.length !== vectorColumns.length) {
+          throw new Error(`CSV row ${index + 2} has the wrong number of columns.`);
+        }
+
+        const vector = Object.fromEntries(
+          vectorColumns.map((column, columnIndex) => [column, values[columnIndex]])
+        );
+        const numericColumns = vectorColumns.slice(3).filter(column => column !== "expected_result_hex");
+        for (const column of numericColumns) {
+          if (!/^\d+$/.test(vector[column])) {
+            throw new Error(`CSV row ${index + 2} has an invalid ${column} value.`);
+          }
+          vector[column] = Number(vector[column]);
+        }
+
+        if (!/^[01]{4}$/.test(vector.opcode) ||
+            !operations.has(vector.operation) ||
+            vector.opcode !== operationCodes[vector.operation] ||
+            vector.a_decimal > 255 || vector.b_decimal > 255 ||
+            vector.expected_result_decimal > 255 ||
+            [vector.zero, vector.negative, vector.carry_out, vector.borrow_out, vector.overflow]
+              .some(flag => flag > 1)) {
+          throw new Error(`CSV row ${index + 2} contains an out-of-range ALU value.`);
+        }
+        return vector;
+      });
+    }
+
+    function compareWithVector(result, vector) {
+      return result.result === vector.expected_result_decimal &&
+        `0x${result.result.toString(16).padStart(2, "0")}`.toUpperCase() ===
+          vector.expected_result_hex.toUpperCase() &&
+        result.zero === vector.zero &&
+        result.negative === vector.negative &&
+        result.carry === vector.carry_out &&
+        result.borrow === vector.borrow_out &&
+        result.overflow === vector.overflow;
     }
 
     function setFlag(name, value) {
@@ -472,10 +570,75 @@
       for (const flag of ["zero", "negative", "carry", "borrow", "overflow"]) {
         setFlag(flag, result[flag]);
       }
+
+      if (selectedVector) {
+        const matches = compareWithVector(result, selectedVector);
+        datasetCheck.textContent = matches
+          ? `PASS · ${selectedVector.case} matches the CSV result and flags.`
+          : `FAIL · ${selectedVector.case} does not match the CSV result or flags.`;
+        datasetCheck.classList.toggle("pass", matches);
+        datasetCheck.classList.toggle("fail", !matches);
+      } else {
+        datasetCheck.textContent = "";
+        datasetCheck.classList.remove("pass", "fail");
+      }
     }
 
+    datasetFile.addEventListener("change", async () => {
+      selectedVector = null;
+      datasetCheck.textContent = "";
+      datasetCheck.classList.remove("pass", "fail");
+      datasetCase.disabled = true;
+      datasetCase.replaceChildren(new Option("Loading dataset...", ""));
+      try {
+        const file = datasetFile.files[0];
+        if (!file) throw new Error("Choose a CSV file to load.");
+        const vectors = parseTestVectors(await file.text());
+        if (vectors.length === 0) throw new Error("The CSV contains no test vectors.");
+        testVectors = vectors;
+        datasetCase.replaceChildren(new Option("Choose a test vector...", ""));
+        vectors.forEach((vector, index) => {
+          const label = `${vector.case.replaceAll("_", " ")} · ${vector.operation} (${vector.a_decimal}, ${vector.b_decimal})`;
+          datasetCase.add(new Option(label, String(index)));
+        });
+        datasetCase.disabled = false;
+        datasetStatus.textContent = `Loaded ${vectors.length} vectors. Choose one to run and compare.`;
+      } catch (error) {
+        testVectors = [];
+        datasetCase.replaceChildren(new Option("Load a valid CSV dataset first", ""));
+        datasetStatus.textContent = error.message;
+      }
+    });
+
+    datasetCase.addEventListener("change", () => {
+      if (datasetCase.value === "") {
+        selectedVector = null;
+        datasetCheck.textContent = "";
+        datasetCheck.classList.remove("pass", "fail");
+        return;
+      }
+      const vector = testVectors[Number(datasetCase.value)];
+      if (!vector) {
+        selectedVector = null;
+        datasetCheck.textContent = "";
+        datasetCheck.classList.remove("pass", "fail");
+        return;
+      }
+      selectedVector = vector;
+      inputA.value = String(vector.a_decimal);
+      inputB.value = String(vector.b_decimal);
+      operationInput.value = vector.operation;
+      runOperation();
+    });
+
     form.addEventListener("submit", runOperation);
-    form.addEventListener("reset", () => requestAnimationFrame(() => runOperation()));
+    form.addEventListener("reset", () => requestAnimationFrame(() => {
+      selectedVector = null;
+      datasetCase.value = "";
+      datasetCheck.textContent = "";
+      datasetCheck.classList.remove("pass", "fail");
+      runOperation();
+    }));
     runOperation();
   </script>
 </body>

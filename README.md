@@ -154,7 +154,9 @@ result in decimal/hex/binary, and live status flags. This standalone learning
 UI mirrors the RTL behavior in JavaScript; it does not connect to Icarus
 Verilog or alter the synthesizable design. Download the
 [19 directed ALU test vectors](data/alu_test_vectors.csv) to inspect sample
-inputs, expected results, and flags. No external or training dataset is
+inputs, expected results, and flags. Use the UI's **Load test-vector dataset**
+field to open the CSV and run a selected case against its expected result and
+flags. This is verification data, not training data; no external dataset is
 required for this deterministic digital circuit.
 
 The checked-in image below is a static rendering of the 19 directed cases from
