@@ -62,6 +62,8 @@ by zero sets `carry_out=0`. Comparison results are zero-extended 8-bit values
 - `alu_interactive_tb.v` — optional Icarus Verilog console interface for typing
   an operation and two decimal operands; the synthesizable ALU RTL is
   unchanged.
+- `ui/index.html` — responsive browser UI for entering operands, choosing an
+  operation, and viewing the result and status flags.
 - `docs/architecture.png` — conceptual RTL datapath diagram showing the
   operation units, opcode control, result mux, and status flags.
 - `docs/synthesis_report.md` — offline summary of the architecture, flag
@@ -143,6 +145,12 @@ operation names are `ADD`, `SUB`, `AND`, `OR`, `XOR`, `NOT`, `SHL`, `SHR`,
 `EQ`, and `LTU`. Use `HELP` for a reminder or `QUIT` to exit. The existing
 `alu.v` design and exhaustive testbench are unchanged; this is a simulation
 interface, not a physical keyboard or FPGA input feature.
+
+For a visual browser interface, open [`ui/index.html`](ui/index.html) directly
+in a browser. It provides decimal operand fields, an operation selector, the
+result in decimal/hex/binary, and live status flags. This standalone learning
+UI mirrors the RTL behavior in JavaScript; it does not connect to Icarus
+Verilog or alter the synthesizable design.
 
 The checked-in image below is a static rendering of the 19 directed cases from
 the actual VCD data. Run `make wave` to create the ignored raw `.vcd` and open
