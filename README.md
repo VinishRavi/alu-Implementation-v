@@ -64,6 +64,8 @@ by zero sets `carry_out=0`. Comparison results are zero-extended 8-bit values
   unchanged.
 - `ui/index.html` — responsive browser UI for entering operands, choosing an
   operation, and viewing the result and status flags.
+- `data/alu_test_vectors.csv` — 19 directed input/output examples with expected
+  status flags; this is a verification dataset, not training data.
 - `docs/architecture.png` — conceptual RTL datapath diagram showing the
   operation units, opcode control, result mux, and status flags.
 - `docs/synthesis_report.md` — offline summary of the architecture, flag
@@ -150,7 +152,10 @@ For a visual browser interface, open [`ui/index.html`](ui/index.html) directly
 in a browser. It provides decimal operand fields, an operation selector, the
 result in decimal/hex/binary, and live status flags. This standalone learning
 UI mirrors the RTL behavior in JavaScript; it does not connect to Icarus
-Verilog or alter the synthesizable design.
+Verilog or alter the synthesizable design. Download the
+[19 directed ALU test vectors](data/alu_test_vectors.csv) to inspect sample
+inputs, expected results, and flags. No external or training dataset is
+required for this deterministic digital circuit.
 
 The checked-in image below is a static rendering of the 19 directed cases from
 the actual VCD data. Run `make wave` to create the ignored raw `.vcd` and open

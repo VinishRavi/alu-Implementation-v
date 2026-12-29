@@ -272,6 +272,22 @@
       line-height: 1.6;
     }
 
+    .dataset-link {
+      display: inline-flex;
+      margin-top: 10px;
+      border: 1px solid #40516b;
+      border-radius: 9px;
+      padding: 9px 12px;
+      color: #c9d8ec;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .dataset-link:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
     @media (max-width: 760px) {
       main { padding-top: 34px; }
       .workspace { grid-template-columns: 1fr; }
@@ -363,6 +379,10 @@
     <p class="footer">
       Browser-based learning UI that mirrors the ALU behavior. It runs locally in
       this page and does not invoke a Verilog simulator or change the HDL design.
+      <br>
+      <a class="dataset-link" href="../data/alu_test_vectors.csv" download>
+        Download 19 directed test vectors (CSV)
+      </a>
     </p>
   </main>
 
